@@ -145,7 +145,7 @@
                 <div class="bg-slate-100/90 border border-slate-200/80 px-3.5 py-2 rounded-2xl flex items-center gap-3">
                     <div class="flex flex-col">
                         <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Progression</span>
-                        <span class="text-sm font-bold text-slate-800" id="progress-text">Formes explorées : 0 / 7</span>
+                        <span class="text-sm font-bold text-slate-800" id="progress-text">Formes explorées : 0 / 20</span>
                     </div>
                     <div class="w-20 sm:w-24 h-2.5 bg-slate-200 rounded-full overflow-hidden">
                         <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
@@ -164,19 +164,64 @@
     </header>
 
     <!-- ==================== ZONE PRINCIPALE INTERACTIVE ==================== -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex-grow w-full">
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-grow w-full">
         
         <!-- Consigne élève -->
-        <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+        <div class="text-center max-w-2xl mx-auto mb-6">
             <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
                 En marketing, chaque forme envoie un <strong class="text-slate-900 font-semibold">message inconscient</strong> au cerveau du consommateur. 
-                <span class="inline-block bg-indigo-50 text-indigo-700 font-medium px-2.5 py-0.5 rounded-lg mt-1 sm:mt-0">Cliquez sur une forme</span> pour décrypter son pouvoir psychologique.
+                <span class="inline-block bg-indigo-50 text-indigo-700 font-medium px-2.5 py-0.5 rounded-lg mt-1 sm:mt-0">Cliquez sur l'une des 20 formes</span> pour décrypter son pouvoir psychologique.
             </p>
         </div>
 
-        <!-- Grille des 7 familles de formes -->
+        <!-- Barre d'outils : Filtres par catégorie & Recherche instantanée -->
+        <div class="bg-white/85 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-3 sm:p-4 mb-6 sm:mb-8 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <!-- Boutons de catégories -->
+            <div id="category-filters" class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button onclick="setCategoryFilter('all')" data-cat="all" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all cursor-pointer">
+                    Toutes (20)
+                </button>
+                <button onclick="setCategoryFilter('geometrique')" data-cat="geometrique" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer">
+                    Géométriques (8)
+                </button>
+                <button onclick="setCategoryFilter('nature')" data-cat="nature" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer">
+                    Nature & Organique (6)
+                </button>
+                <button onclick="setCategoryFilter('symbolique')" data-cat="symbolique" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer">
+                    Symboliques & Directionnelles (6)
+                </button>
+            </div>
+
+            <!-- Recherche instantanée -->
+            <div class="relative w-full lg:w-72 shrink-0">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z"/>
+                </svg>
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    oninput="handleSearch(this.value)"
+                    placeholder="Rechercher une forme, un mot-clé..." 
+                    class="w-full pl-10 pr-8 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-400 transition-all"
+                />
+                <button id="clear-search-btn" onclick="clearSearch()" aria-label="Effacer la recherche" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Grille des 20 familles de formes -->
         <div id="shapes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6">
             <!-- Les cartes sont générées dynamiquement par JavaScript -->
+        </div>
+
+        <!-- Message si aucun résultat -->
+        <div id="empty-state" class="hidden text-center py-12 bg-white/80 rounded-3xl border border-slate-200/80">
+            <p class="font-display font-bold text-slate-800 text-lg mb-1">Aucune forme ne correspond à votre recherche</p>
+            <p class="text-slate-500 text-sm mb-4">Essayez un autre mot-clé (ex. confiance, nature, vitesse, luxe) ou réinitialisez les filtres.</p>
+            <button onclick="resetFilters()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 transition-colors cursor-pointer">
+                Afficher les 20 formes
+            </button>
         </div>
 
     </main>
@@ -199,9 +244,12 @@
             
             <!-- Bandeau supérieur coloré dynamique -->
             <div id="modal-header-bg" class="px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-between border-b border-slate-100 transition-colors duration-300">
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2.5">
                     <span id="modal-index-badge" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-white/90 text-slate-800 shadow-sm">
-                        Forme 1 / 7
+                        Forme 1 / 20
+                    </span>
+                    <span id="modal-category-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-900/10 text-slate-800">
+                        Catégorie
                     </span>
                     <span id="modal-explored-badge" class="text-xs font-semibold text-emerald-700 bg-emerald-100/90 px-2.5 py-1 rounded-full flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -313,16 +361,18 @@
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
                 <button onclick="navigateShape(-1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-sm border border-slate-300 shadow-sm transition-all cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                    <span>Forme précédente</span>
+                    <span class="hidden sm:inline">Forme précédente</span>
+                    <span class="sm:hidden">Précédente</span>
                 </button>
 
-                <!-- Petits points de navigation -->
-                <div id="modal-dots" class="hidden sm:flex items-center gap-1.5">
+                <!-- Indicateur compact ou points -->
+                <div id="modal-dots" class="hidden md:flex items-center gap-1 flex-wrap justify-center max-w-md">
                     <!-- Dots injectés -->
                 </div>
 
                 <button onclick="navigateShape(1)" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition-all cursor-pointer">
-                    <span>Forme suivante</span>
+                    <span class="hidden sm:inline">Forme suivante</span>
+                    <span class="sm:hidden">Suivante</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
                 </button>
             </div>
@@ -358,14 +408,22 @@
 
     <!-- ==================== SCRIPT LOGIQUE & DONNÉES PÉDAGOGIQUES ==================== -->
     <script>
-        // Base de données complète des 7 familles de formes
+        // Libellés des catégories
+        const categoryLabels = {
+            geometrique: 'Géométrique',
+            nature: 'Nature & Organique',
+            symbolique: 'Symbolique & Directionnelle'
+        };
+
+        // Base de données complète des 20 familles de formes
         const shapesData = [
             {
                 id: 'cercle',
+                category: 'geometrique',
                 name: 'Le Cercle & L’Ovale',
                 shortDesc: 'Douceur, unité, protection et convivialité',
                 tagline: 'La forme de l’inclusion, de la communauté et de l’harmonie infinie.',
-                accentColor: '#ec4899', // Rose / Magenta
+                accentColor: '#ec4899',
                 bgLight: 'bg-pink-50',
                 borderHover: 'hover:border-pink-400',
                 badgeBg: 'bg-pink-100 text-pink-800',
@@ -407,10 +465,11 @@
             },
             {
                 id: 'carre',
+                category: 'geometrique',
                 name: 'Le Carré & Le Rectangle',
                 shortDesc: 'Stabilité, confiance, rigueur et équilibre',
                 tagline: 'Les fondations solides du sérieux, de la fiabilité et de l’ordre.',
-                accentColor: '#2563eb', // Bleu royal
+                accentColor: '#2563eb',
                 bgLight: 'bg-blue-50',
                 borderHover: 'hover:border-blue-400',
                 badgeBg: 'bg-blue-100 text-blue-800',
@@ -452,10 +511,11 @@
             },
             {
                 id: 'triangle',
+                category: 'geometrique',
                 name: 'Le Triangle',
                 shortDesc: 'Dynamisme, puissance, ambition et direction',
                 tagline: 'Une flèche visuelle qui guide le regard vers l’action et l’innovation.',
-                accentColor: '#f59e0b', // Ambre / Orange vif
+                accentColor: '#f59e0b',
                 bgLight: 'bg-amber-50',
                 borderHover: 'hover:border-amber-400',
                 badgeBg: 'bg-amber-100 text-amber-800',
@@ -504,10 +564,11 @@
             },
             {
                 id: 'lignes',
+                category: 'geometrique',
                 name: 'Lignes Verticales & Horizontales',
                 shortDesc: 'Élévation et prestige vs Calme et sérénité',
                 tagline: 'La direction des lignes dicte le rythme émotionnel d’une affiche.',
-                accentColor: '#0d9488', // Teal / Turquoise profond
+                accentColor: '#0d9488',
                 bgLight: 'bg-teal-50',
                 borderHover: 'hover:border-teal-400',
                 badgeBg: 'bg-teal-100 text-teal-800',
@@ -525,10 +586,8 @@
                 ],
                 svgCard: `
                     <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
-                        <!-- Lignes verticales à gauche -->
                         <rect x="24" y="20" width="8" height="80" rx="4" fill="#0f766e"/>
                         <rect x="38" y="30" width="8" height="70" rx="4" fill="#14b8a6"/>
-                        <!-- Lignes horizontales à droite -->
                         <rect x="56" y="48" width="44" height="8" rx="4" fill="#0ea5e9"/>
                         <rect x="56" y="64" width="44" height="8" rx="4" fill="#38bdf8"/>
                         <rect x="56" y="80" width="44" height="8" rx="4" fill="#7dd3fc"/>
@@ -549,10 +608,11 @@
             },
             {
                 id: 'organique',
+                category: 'nature',
                 name: 'Formes Organiques & Courbes',
                 shortDesc: 'Nature, spontanéité, authenticité et créativité',
                 tagline: 'Les contours libres inspirés du vivant qui humanisent les marques.',
-                accentColor: '#16a34a', // Vert nature
+                accentColor: '#16a34a',
                 bgLight: 'bg-emerald-50',
                 borderHover: 'hover:border-emerald-400',
                 badgeBg: 'bg-emerald-100 text-emerald-800',
@@ -594,10 +654,11 @@
             },
             {
                 id: 'spirale',
+                category: 'nature',
                 name: 'La Spirale',
                 shortDesc: 'Créativité, transformation et croissance continue',
                 tagline: 'Un voyage hypnotique qui captive l’attention et symbolise l’évolution.',
-                accentColor: '#9333ea', // Violet créatif
+                accentColor: '#9333ea',
                 bgLight: 'bg-purple-50',
                 borderHover: 'hover:border-purple-400',
                 badgeBg: 'bg-purple-100 text-purple-800',
@@ -641,10 +702,11 @@
             },
             {
                 id: 'hexagone',
+                category: 'geometrique',
                 name: 'L’Hexagone & Les Polygones',
                 shortDesc: 'Synergie, technologie, structure et esprit d’équipe',
                 tagline: 'La géométrie intelligente de la coopération et de la haute précision.',
-                accentColor: '#4f46e5', // Indigo tech
+                accentColor: '#4f46e5',
                 bgLight: 'bg-indigo-50',
                 borderHover: 'hover:border-indigo-400',
                 badgeBg: 'bg-indigo-100 text-indigo-800',
@@ -657,7 +719,7 @@
                 examples: [
                     "<strong>Cisco / Intel (écosystèmes) :</strong> Utilisation de grilles hexagonales pour illustrer l'interconnexion des réseaux.",
                     "<strong>France Télévisions / Arte (habillages) :</strong> Structures modulaires dynamiques reliant différentes thématiques.",
-                    "<strong>Marques automobiles & lubrifiants (ex. Castrol / pièces auto) :</strong> Évocation de l'écrou mécanique et de la précision.",
+                    "<strong>Marques automobiles & lubrifiants :</strong> Évocation de l'écrou mécanique et de la précision d'ingénierie.",
                     "<strong>Start-ups IA & Data :</strong> Les alvéoles symbolisent le traitement intelligent et structuré des données."
                 ],
                 svgCard: `
@@ -686,10 +748,595 @@
                         </div>
                     </div>
                 `
+            },
+            {
+                id: 'etoile',
+                category: 'symbolique',
+                name: 'L’Étoile',
+                shortDesc: 'Excellence, prestige, rêve et récompense',
+                tagline: 'Le symbole universel de la réussite, de la qualité et du rayonnement.',
+                accentColor: '#eab308',
+                bgLight: 'bg-yellow-50',
+                borderHover: 'hover:border-yellow-400',
+                badgeBg: 'bg-yellow-100 text-yellow-800',
+                headerGradient: 'bg-gradient-to-r from-yellow-100 via-amber-50 to-orange-50',
+                animClass: 'animate-pulse-soft',
+                keywords: ['Excellence', 'Prestige', 'Récompense', 'Rêve', 'Célébrité', 'Guidance'],
+                psychology: "L'étoile guide les voyageurs depuis la nuit des temps et brille au sommet. Elle évoque instantanément la magie, l'accomplissement, le statut de « star » et la note maximale (les 5 étoiles de qualité). Ses branches rayonnantes attirent le regard comme un phare.",
+                marketing: "En publicité, l'étoile sert à distinguer un produit « élu meilleur de sa catégorie », à créer une atmosphère festive ou à positionner une marque sur l'excellence et l'ambition internationale.",
+                sectors: ['Hôtellerie & Gastronomie', 'Automobile & Prestige', 'Cinéma & Divertissement', 'Mode & Beauté', 'Sport'],
+                examples: [
+                    "<strong>Mercedes-Benz :</strong> L'étoile à trois branches symbolise la domination sur terre, sur mer et dans les airs.",
+                    "<strong>Converse (All Star) :</strong> L'étoile incarne l'esprit iconique, la jeunesse et la culture pop.",
+                    "<strong>Heineken :</strong> L'étoile rouge emblématique apporte un repère visuel fort et festif.",
+                    "<strong>Guide Michelin / Hôtels :</strong> Les étoiles sont l'étalon-or mondial de la qualité et du raffinement."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradStar" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#fde047"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="60,14 73,43 105,47 81,69 87,101 60,85 33,101 39,69 15,47 47,43" fill="url(#gradStar)" stroke="#eab308" stroke-width="3" stroke-linejoin="round"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 font-display font-extrabold text-sm tracking-wider shrink-0">
+                            ★★★★★
+                        </div>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Preuve sociale & Élite » :</p>
+                            L'œil humain associe l'étoile à la <span class="text-amber-300 font-medium">certification d'excellence</span>. Elle rassure immédiatement sur la supériorité d'un service.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'coeur',
+                category: 'symbolique',
+                name: 'Le Cœur',
+                shortDesc: 'Amour, passion, générosité et attachement',
+                tagline: 'L’icône émotionnelle par excellence qui parle directement à l’affect.',
+                accentColor: '#e11d48',
+                bgLight: 'bg-rose-50',
+                borderHover: 'hover:border-rose-400',
+                badgeBg: 'bg-rose-100 text-rose-800',
+                headerGradient: 'bg-gradient-to-r from-rose-100 via-pink-50 to-red-50',
+                animClass: 'animate-pulse-soft',
+                keywords: ['Amour', 'Passion', 'Émotion', 'Solidarité', 'Soin', 'Attachement'],
+                psychology: "Symbole universel de la vie, de l'affection et de l'empathie, le cœur court-circuite l'analyse rationnelle pour activer l'émotion pure. Associé au bouton « J'aime » sur les réseaux sociaux, il est devenu le réflexe numérique de l'adhésion et du coup de cœur.",
+                marketing: "Utilisé pour humaniser une entreprise, promouvoir des actions caritatives, valoriser la santé cardiovasculaire ou créer une relation affective forte (les « Love Brands ») dans l'alimentaire, le mariage ou la puériculture.",
+                sectors: ['Santé & Solidarité', 'Alimentation & Gourmandise', 'Rencontres & Mariage', 'Enfance & Famille', 'Réseaux sociaux'],
+                examples: [
+                    "<strong>Algida / Miko (Unilever) :</strong> Le cœur rouge et blanc incarne le plaisir gourmand partagé en famille.",
+                    "<strong>I ♥ NY :</strong> Le slogan graphique le plus célèbre au monde, transformant une ville en marque affective.",
+                    "<strong>Les Restos du Cœur / Croix-Rouge (campagnes) :</strong> Mobilisation immédiate de la générosité et de l'entraide.",
+                    "<strong>Instagram / TikTok :</strong> Le cœur est l'unité de mesure universelle de l'approbation sociale."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradHeart" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e11d48"/>
+                                <stop offset="100%" stop-color="#fb7185"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M60,98 C60,98 18,70 18,41 C18,26 30,16 43,16 C51,16 57,20 60,26 C63,20 69,16 77,16 C90,16 102,26 102,41 C102,70 60,98 60,98 Z" fill="url(#gradHeart)"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-rose-400 text-2xl shrink-0">
+                            ♥
+                        </div>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Love Brand » :</p>
+                            Le cœur transforme un simple achat en <span class="text-rose-300 font-medium">geste d'affection ou d'engagement solidaire</span>, augmentant fortement la fidélité client.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'losange',
+                category: 'geometrique',
+                name: 'Le Losange',
+                shortDesc: 'Luxe, raffinement, modernité et valeur',
+                tagline: 'La géométrie du diamant qui évoque la rareté et l’élégance.',
+                accentColor: '#0284c7',
+                bgLight: 'bg-sky-50',
+                borderHover: 'hover:border-sky-400',
+                badgeBg: 'bg-sky-100 text-sky-800',
+                headerGradient: 'bg-gradient-to-r from-sky-100 via-indigo-50 to-cyan-50',
+                animClass: 'animate-float-medium',
+                keywords: ['Luxe', 'Raffinement', 'Rareté', 'Dynamisme', 'Précision', 'Valeur'],
+                psychology: "Le losange est un carré placé en équilibre sur sa pointe : il conserve la précision géométrique tout en gagnant une tension dynamique et une silhouette facettée qui rappelle immédiatement le diamant taillé et les pierres précieuses.",
+                marketing: "En marketing, le losange permet de positionner une marque dans l'univers du haut de gamme, de la joaillerie, de l'ingénierie automobile ou de la mode avant-gardiste. Il suggère un savoir-faire précieux et une qualité ciselée.",
+                sectors: ['Joaillerie & Horlogerie', 'Automobile', 'Mode & Cosmétique de luxe', 'Finance privée', 'Jeux & Cartes'],
+                examples: [
+                    "<strong>Renault :</strong> Son célèbre losange métallique incarne la précision mécanique et la modernité.",
+                    "<strong>Umbro :</strong> Le double losange affirme l'authenticité et l'héritage technique dans le football.",
+                    "<strong>Mitsubishi :</strong> Trois losanges assemblés représentant l'intégrité, la fiabilité et la réussite.",
+                    "<strong>Cartier / Maisons de joaillerie :</strong> Utilisation de cadres en losange pour évoquer le diamant."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradDiamond" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#0284c7"/>
+                                <stop offset="100%" stop-color="#38bdf8"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="60,14 102,60 60,106 18,60" fill="url(#gradDiamond)"/>
+                        <polygon points="60,30 86,60 60,90 34,60" fill="none" stroke="white" stroke-width="2.2" stroke-opacity="0.45"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rotate-45 bg-gradient-to-tr from-sky-500 to-cyan-300 rounded-md flex items-center justify-center shadow-lg shrink-0 ml-2">
+                            <span class="-rotate-45 font-display font-extrabold text-slate-950 text-[10px]">LUXE</span>
+                        </div>
+                        <div class="text-xs text-slate-200 leading-relaxed pl-2">
+                            <p class="font-semibold text-white mb-1">Effet « Facette de diamant » :</p>
+                            En pivotant un carré de 45°, la forme perd sa lourdeur et gagne un <span class="text-sky-300 font-medium">éclat précieux et contemporain</span>.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'pentagone',
+                category: 'geometrique',
+                name: 'Le Pentagone',
+                shortDesc: 'Équilibre, protection, harmonie et stature',
+                tagline: 'Une géométrie à cinq côtés alliant stabilité terrestre et élévation.',
+                accentColor: '#475569',
+                bgLight: 'bg-slate-100',
+                borderHover: 'hover:border-slate-400',
+                badgeBg: 'bg-slate-200 text-slate-800',
+                headerGradient: 'bg-gradient-to-r from-slate-200 via-zinc-100 to-blue-50',
+                animClass: 'animate-float-slow',
+                keywords: ['Équilibre', 'Stature', 'Protection', 'Harmonie', 'Sport', 'Architecture'],
+                psychology: "Doté d'une base horizontale large et stable surmontée d'un sommet pointé vers le haut (comme une maison ou un toit), le pentagone fusionne la sécurité du carré et l'ambition du triangle. Il est également lié au nombre d'or et aux proportions harmonieuses.",
+                marketing: "Il est très présent dans l'univers du sport (les panneaux du ballon de football), de l'immobilier, de l'architecture et des institutions qui veulent projeter une image à la fois solide, protectrice et tournée vers l'avenir.",
+                sectors: ['Sport & Football', 'Immobilier & Habitat', 'Défense & Sécurité', 'Architecture', 'Institutions'],
+                examples: [
+                    "<strong>Ballon de football (FIFA / Ligues) :</strong> Assemblage iconique de pentagones noirs évoquant le jeu collectif.",
+                    "<strong>Chrysler (ancien logo Pentastar) :</strong> Une étoile inscrite dans un pentagone pour incarner la précision mécanique.",
+                    "<strong>Le Pentagone (institution) :</strong> Symbole mondial de stratégie, d'organisation et de défense.",
+                    "<strong>Agences immobilières :</strong> La silhouette pentagonale évoque instinctivement le foyer et la maison."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradPenta" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#334155"/>
+                                <stop offset="100%" stop-color="#64748b"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="60,16 102,47 86,98 34,98 18,47" fill="url(#gradPenta)"/>
+                        <polygon points="60,33 85,52 75,83 45,83 35,52" fill="none" stroke="white" stroke-width="2.2" stroke-opacity="0.4"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <svg viewBox="0 0 60 60" class="w-12 h-12 shrink-0">
+                            <polygon points="30,6 54,24 45,52 15,52 6,24" fill="#64748b" stroke="#cbd5e1" stroke-width="2"/>
+                        </svg>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Toit protecteur » :</p>
+                            Sa base plate ancre la marque dans la confiance tandis que sa pointe supérieure exprime <span class="text-slate-300 font-medium">l'élévation et l'abri</span>.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'croix',
+                category: 'symbolique',
+                name: 'La Croix',
+                shortDesc: 'Santé, secours, précision et point de repère',
+                tagline: 'Le signe universel du soin, de l’aide et de la convergence.',
+                accentColor: '#10b981',
+                bgLight: 'bg-emerald-50',
+                borderHover: 'hover:border-emerald-400',
+                badgeBg: 'bg-emerald-100 text-emerald-800',
+                headerGradient: 'bg-gradient-to-r from-emerald-100 via-teal-50 to-white',
+                animClass: 'animate-pulse-soft',
+                keywords: ['Santé', 'Secours', 'Soin', 'Précision', 'Ajout (+)', 'Repère'],
+                psychology: "La croix équilatérale est l'un des pictogrammes les plus immédiatement reconnus au monde. Elle évoque le soin médical, l'urgence, la protection humaine, mais aussi le signe mathématique « plus » (+), synonyme d'avantage, de valeur ajoutée et de positivité.",
+                marketing: "Incontournable dans la pharmacie, le paramédical et les ONG humanitaires, elle est également détournée en design moderne comme un signe « + » pour valoriser un bonus, une offre enrichie ou une expertise pointue.",
+                sectors: ['Pharmacie & Santé', 'Humanitaire & Secours', 'Services premium (+)', 'Suisse (qualité helvétique)', 'Optique'],
+                examples: [
+                    "<strong>La Croix-Rouge :</strong> Symbole mondial de neutralité, de secours médical et de protection humanitaire.",
+                    "<strong>Pharmacies françaises :</strong> La croix verte lumineuse sert de repère urbain instantané de santé.",
+                    "<strong>Canal+ / Disney+ / Apple TV+ :</strong> Le signe « plus » indique une offre enrichie et supérieure.",
+                    "<strong>Victorinox (couteau suisse) :</strong> La croix blanche sur écusson rouge garantit robustesse et ingéniosité."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradCross" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#059669"/>
+                                <stop offset="100%" stop-color="#34d399"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M46,18 H74 V46 H102 V74 H74 V102 H46 V74 H18 V46 H46 Z" fill="url(#gradCross)"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-display font-extrabold text-3xl shrink-0">
+                            +
+                        </div>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Soin & Valeur ajoutée » :</p>
+                            En vert ou rouge, elle rassure par son <span class="text-emerald-300 font-medium">expertise médicale</span> ; intégrée à un nom de marque, elle promet un <span class="text-emerald-300 font-medium">« plus » exclusif</span>.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'fleche',
+                category: 'symbolique',
+                name: 'La Flèche',
+                shortDesc: 'Direction, vitesse, progrès et passage à l’action',
+                tagline: 'L’outil visuel le plus direct pour guider le regard et inciter au clic.',
+                accentColor: '#f97316',
+                bgLight: 'bg-orange-50',
+                borderHover: 'hover:border-orange-400',
+                badgeBg: 'bg-orange-100 text-orange-800',
+                headerGradient: 'bg-gradient-to-r from-orange-100 via-amber-50 to-red-50',
+                animClass: 'animate-float-fast',
+                keywords: ['Direction', 'Vitesse', 'Progrès', 'Action', 'Livraison', 'Précision'],
+                psychology: "La flèche incarne le mouvement orienté vers un objectif précis. Pointée vers la droite (sens de lecture occidental), elle signifie l'avenir, le progrès et la rapidité. En courbe ascendante, elle évoque la satisfaction client ou la croissance.",
+                marketing: "En ergonomie web et en publicité, la flèche est la reine de la conversion : elle oriente physiquement les yeux du lecteur vers le prix, le produit ou le bouton d'achat, tout en symbolisant la logistique rapide.",
+                sectors: ['Logistique & E-commerce', 'Transport & Livraison', 'Finance & Croissance', 'Sport', 'Applications mobiles'],
+                examples: [
+                    "<strong>Amazon :</strong> La flèche courbe va de A à Z tout en dessinant un sourire de satisfaction client.",
+                    "<strong>FedEx :</strong> Une flèche blanche cachée entre le E et le x symbolise la vitesse et la précision de livraison.",
+                    "<strong>Subway :</strong> Les flèches aux extrémités du nom évoquent l'entrée et la sortie rapides (restauration express).",
+                    "<strong>Boutons Call-to-Action :</strong> Ajouter une flèche (« Découvrir → ») augmente le taux de clic."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradArrow" x1="0%" y1="50%" x2="100%" y2="50%">
+                                <stop offset="0%" stop-color="#ea580c"/>
+                                <stop offset="100%" stop-color="#fbbf24"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M18,48 H64 V26 L104,60 L64,94 V72 H18 Z" fill="url(#gradArrow)"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center justify-between gap-3 bg-white/5 p-3 rounded-xl">
+                        <span class="text-xs text-slate-200">Le regard suit automatiquement la pointe :</span>
+                        <span class="inline-flex items-center gap-1.5 bg-orange-500 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow">
+                            Commander <span>→</span>
+                        </span>
+                    </div>
+                `
+            },
+            {
+                id: 'demi-cercle',
+                category: 'geometrique',
+                name: 'Le Demi-Cercle',
+                shortDesc: 'Ouverture, modernité, horizon et renouveau',
+                tagline: 'L’équilibre subtil entre la douceur de l’arc et la stabilité de la base.',
+                accentColor: '#d97706',
+                bgLight: 'bg-amber-50',
+                borderHover: 'hover:border-amber-400',
+                badgeBg: 'bg-amber-100 text-amber-800',
+                headerGradient: 'bg-gradient-to-r from-amber-100 via-orange-50 to-rose-50',
+                animClass: 'animate-float-slow',
+                keywords: ['Ouverture', 'Renouveau', 'Modernité', 'Accueil', 'Aube', 'Transition'],
+                psychology: "Le demi-cercle combine une ligne droite (ancrage, stabilité) et une courbe généreuse (douceur, ouverture). Orienté vers le haut, il évoque un soleil levant et l'optimisme ; orienté vers le bas, il forme une coupole protectrice ou un sourire.",
+                marketing: "Très prisé dans le design graphique contemporain et l'architecture d'intérieur, le demi-cercle apporte une touche minimaliste, chaleureuse et éditoriale. Il permet de créer des fenêtres visuelles originales sur les packagings et affiches.",
+                sectors: ['Décoration & Design', 'Édition & Culture', 'Énergie solaire', 'Hôtellerie boutique', 'Cosmétique'],
+                examples: [
+                    "<strong>Arcs architecturaux (campagnes déco / IKEA) :</strong> Évocation de l'ouverture vers un nouvel espace de vie.",
+                    "<strong>Marques d'énergie solaire :</strong> Le demi-disque doré symbolise l'aube et l'énergie renouvelable.",
+                    "<strong>Packaging minimaliste :</strong> Découpes en arche (demi-cercle allongé) très populaires dans la beauté.",
+                    "<strong>Identités culturelles & musées :</strong> Jeu modulaire de demi-cercles pour exprimer la diversité."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradSemi" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#f43f5e"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M18,76 A42,42 0 0,1 102,76 Z" fill="url(#gradSemi)"/>
+                        <line x1="18" y1="86" x2="102" y2="86" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="w-16 h-10 rounded-t-full bg-gradient-to-r from-amber-400 to-rose-400 shrink-0 shadow-md"></div>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Soleil levant & Arche » :</p>
+                            Le demi-cercle apporte une <span class="text-amber-300 font-medium">douceur architecturale</span> tout en suggérant un nouveau départ et une ouverture d'esprit.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'goutte',
+                category: 'nature',
+                name: 'La Goutte',
+                shortDesc: 'Pureté, hydratation, fluidité et ressource vitale',
+                tagline: 'L’incarnation visuelle de l’eau, de l’essence et du soin précieux.',
+                accentColor: '#06b6d4',
+                bgLight: 'bg-cyan-50',
+                borderHover: 'hover:border-cyan-400',
+                badgeBg: 'bg-cyan-100 text-cyan-800',
+                headerGradient: 'bg-gradient-to-r from-cyan-100 via-sky-50 to-blue-50',
+                animClass: 'animate-float-medium',
+                keywords: ['Pureté', 'Hydratation', 'Fluidité', 'Vie', 'Fraîcheur', 'Essence'],
+                psychology: "Symbole originel de l'eau et de la vie, la goutte évoque la propreté, la transparence, la fraîcheur et le caractère précieux d'un élixir concentré. Sa forme fuselée vers le haut suggère également la légèreté et l'apaisement.",
+                marketing: "Indispensable dans les secteurs de l'eau minérale, de la dermo-cosmétique, de l'hygiène et de l'écologie (préservation de l'eau). Une seule goutte suffit souvent à communiquer l'efficacité concentrée d'un sérum ou d'une lessive.",
+                sectors: ['Eaux minérales & Boissons', 'Cosmétique & Hydratation', 'Hygiène & Entretien', 'Écologie & Environnement', 'Énergie / Carburants'],
+                examples: [
+                    "<strong>Evian / Volvic (campagnes) :</strong> La goutte d'eau cristalline incarne la pureté originelle des montagnes.",
+                    "<strong>Marques de sérums cosmétiques :</strong> Le compte-gouttes et la goutte symbolisent le soin concentré.",
+                    "<strong>Campagnes d'économie d'eau :</strong> La goutte sensibilise immédiatement à la valeur vitale de la ressource.",
+                    "<strong>TotalEnergies / Pétroliers (historique) :</strong> La goutte représentait la ressource énergétique fluide."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradDrop" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#06b6d4"/>
+                                <stop offset="100%" stop-color="#2563eb"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M60,16 C60,16 94,56 94,76 C94,95 79,108 60,108 C41,108 26,95 26,76 C26,56 60,16 60,16 Z" fill="url(#gradDrop)"/>
+                        <path d="M44,74 A16,16 0 0,0 56,92" fill="none" stroke="white" stroke-width="3.5" stroke-linecap="round" stroke-opacity="0.6"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300 text-xl shrink-0">
+                            💧
+                        </div>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Pureté concentrée » :</p>
+                            La goutte rassure sur la <span class="text-cyan-300 font-medium">douceur hydratante</span> d'un soin ou la <span class="text-cyan-300 font-medium">fraîcheur naturelle</span> d'une boisson.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'nuage',
+                category: 'nature',
+                name: 'Le Nuage',
+                shortDesc: 'Légèreté, rêve, confort et monde numérique (Cloud)',
+                tagline: 'Du cocon moelleux à l’informatique dématérialisée accessible partout.',
+                accentColor: '#38bdf8',
+                bgLight: 'bg-sky-50',
+                borderHover: 'hover:border-sky-400',
+                badgeBg: 'bg-sky-100 text-sky-800',
+                headerGradient: 'bg-gradient-to-r from-sky-100 via-blue-50 to-indigo-50',
+                animClass: 'animate-float-slow',
+                keywords: ['Légèreté', 'Douceur', 'Rêve', 'Cloud / Numérique', 'Liberté', 'Confort'],
+                psychology: "Le nuage possède une double symbolique très riche. Dans le monde physique, ses contours cotonneux évoquent le rêve, l'enfance, la légèreté et le confort absolu. Dans l'univers numérique, il est devenu le symbole universel du « Cloud » (stockage en ligne, connexion sans fil).",
+                marketing: "Utilisé d'une part par les marques de literie, de puériculture et de confiserie pour promettre un confort aérien, et d'autre part par les géants de la tech pour rendre l'informatique complexe plus douce et accessible.",
+                sectors: ['Cloud & Logiciels SaaS', 'Literie & Maison', 'Puériculture & Enfance', 'Voyage aérien', 'Alimentation légère'],
+                examples: [
+                    "<strong>iCloud / Salesforce / SoundCloud :</strong> Le nuage humanise la technologie et symbolise l'accès libre aux données.",
+                    "<strong>Marques de matelas (ex. Emma / Tediber) :</strong> Dormir « sur un nuage » est l'argument visuel numéro un.",
+                    "<strong>Produits bébé & coton :</strong> Les courbes moelleuses rassurent les parents sur l'extrême douceur.",
+                    "<strong>Compagnies aériennes :</strong> Évocation de l'évasion et de la sérénité en altitude."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradCloud" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#7dd3fc"/>
+                                <stop offset="100%" stop-color="#0284c7"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M34,86 H86 A18,18 0 0,0 88,50 A24,24 0 0,0 42,44 A20,20 0 0,0 34,86 Z" fill="url(#gradCloud)"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="grid grid-cols-2 gap-3 text-xs">
+                        <div class="bg-white/10 p-2.5 rounded-lg">
+                            <p class="font-bold text-sky-300 mb-1">☁️ Univers Confort</p>
+                            <p class="text-slate-200">Literie, bébé, coton : suggère la <span class="underline">légèreté</span> et l'apaisement.</p>
+                        </div>
+                        <div class="bg-white/10 p-2.5 rounded-lg">
+                            <p class="font-bold text-indigo-300 mb-1">🌐 Univers Tech</p>
+                            <p class="text-slate-200">SaaS, stockage : rend le numérique <span class="underline">fluide et accessible</span>.</p>
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'feuille',
+                category: 'nature',
+                name: 'La Feuille',
+                shortDesc: 'Écologie, durabilité, croissance et santé naturelle',
+                tagline: 'Le marqueur visuel immédiat de l’engagement environnemental et du bio.',
+                accentColor: '#15803d',
+                bgLight: 'bg-green-50',
+                borderHover: 'hover:border-green-400',
+                badgeBg: 'bg-green-100 text-green-800',
+                headerGradient: 'bg-gradient-to-r from-green-100 via-emerald-50 to-lime-50',
+                animClass: 'animate-float-medium',
+                keywords: ['Écologie', 'Bio', 'Durabilité', 'Croissance', 'Fraîcheur', 'Responsabilité'],
+                psychology: "La feuille est le symbole direct du règne végétal, de la photosynthèse et du renouvellement de la vie. Elle active immédiatement les notions de respect de la planète, de naturalité des ingrédients et de développement durable (RSE).",
+                marketing: "Omniprésente sur les packagings alimentaires bio, les labels environnementaux et les marques écoresponsables. Attention toutefois au « greenwashing » : son utilisation doit s'appuyer sur des preuves concrètes pour rester crédible.",
+                sectors: ['Alimentation Bio & Végétale', 'Cosmétique naturelle', 'Énergies vertes & Recyclage', 'Jardinage & Paysage', 'Labels RSE'],
+                examples: [
+                    "<strong>Label Bio Européen (Eurofeuille) :</strong> Une feuille dessinée avec des étoiles pour certifier l'agriculture biologique.",
+                    "<strong>Garnier / Yves Rocher :</strong> Intégration de feuilles pour souligner l'origine botanique des formules.",
+                    "<strong>Too Good To Go / Applications anti-gaspi :</strong> Rappel de l'impact positif sur l'environnement.",
+                    "<strong>Thés & Infusions (Lipton, Kusmi Tea) :</strong> La feuille incarne la fraîcheur de la récolte."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradLeaf" x1="0%" y1="100%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#15803d"/>
+                                <stop offset="100%" stop-color="#4ade80"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M24,96 C24,48 52,22 98,22 C98,68 72,96 24,96 Z" fill="url(#gradLeaf)"/>
+                        <path d="M24,96 Q56,64 84,36" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-opacity="0.65"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-green-500/20 border border-green-400/40 flex items-center justify-center text-green-300 text-xl shrink-0">
+                            🌿
+                        </div>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Réflexe Écoresponsable » :</p>
+                            En moins d'une seconde en rayon, la feuille signale au consommateur un produit <span class="text-green-300 font-medium">sain, végétal et respectueux de la nature</span>.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'vague',
+                category: 'nature',
+                name: 'La Vague',
+                shortDesc: 'Fluidité, mouvement, évasion et adaptabilité',
+                tagline: 'Le rythme apaisant et entraînant de l’océan et de la continuité.',
+                accentColor: '#0284c7',
+                bgLight: 'bg-sky-50',
+                borderHover: 'hover:border-sky-400',
+                badgeBg: 'bg-sky-100 text-sky-800',
+                headerGradient: 'bg-gradient-to-r from-sky-100 via-teal-50 to-blue-50',
+                animClass: 'animate-float-slow',
+                keywords: ['Fluidité', 'Évasion', 'Mouvement', 'Adaptabilité', 'Fraîcheur', 'Liberté'],
+                psychology: "La vague associe la souplesse de la courbe à l'énergie du mouvement continu. Douce, elle évoque les vacances, la mer et le lâcher-prise ; plus marquée, elle symbolise l'énergie océanique, le surf et la capacité à surmonter les obstacles avec agilité.",
+                marketing: "Très utilisée dans le tourisme balnéaire, les sports de glisse, l'eau et les services qui veulent montrer que le parcours client est « fluide » et sans friction.",
+                sectors: ['Tourisme & Croisières', 'Sports de glisse & Surf', 'Eaux & Boissons fraîches', 'Logistique maritime', 'Services digitaux fluides'],
+                examples: [
+                    "<strong>Quiksilver :</strong> La célèbre vague inspirée d'Hokusai incarne l'esprit du surf et de l'aventure océanique.",
+                    "<strong>Pepsi :</strong> La bande ondulée centrale apporte dynamisme, fraîcheur et jeunesse.",
+                    "<strong>Badoit / San Pellegrino :</strong> Ondulations évoquant la finesse des bulles et la fraîcheur.",
+                    "<strong>Agences de voyage :</strong> Séparateurs de sections en forme de vague pour inviter à l'évasion."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradWave" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#0369a1"/>
+                                <stop offset="100%" stop-color="#2dd4bf"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M14,52 Q36,30 60,52 T106,52" fill="none" stroke="url(#gradWave)" stroke-width="9" stroke-linecap="round"/>
+                        <path d="M14,74 Q36,52 60,74 T106,74" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round" stroke-opacity="0.75"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300 text-xl shrink-0">
+                            🌊
+                        </div>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Parcours sans friction » :</p>
+                            L'ondulation guide l'œil d'un bloc à l'autre avec naturel, évoquant à la fois la <span class="text-sky-300 font-medium">fraîcheur marine et l'agilité</span>.
+                        </div>
+                    </div>
+                `
+            },
+            {
+                id: 'eclair',
+                category: 'symbolique',
+                name: 'L’Éclair',
+                shortDesc: 'Énergie, rapidité, puissance et innovation',
+                tagline: 'Une décharge visuelle instantanée qui électrise l’attention.',
+                accentColor: '#eab308',
+                bgLight: 'bg-yellow-50',
+                borderHover: 'hover:border-yellow-400',
+                badgeBg: 'bg-yellow-100 text-yellow-800',
+                headerGradient: 'bg-gradient-to-r from-yellow-100 via-amber-50 to-orange-50',
+                animClass: 'animate-float-fast',
+                keywords: ['Énergie', 'Rapidité', 'Puissance', 'Électricité', 'Impact', 'Instantanéité'],
+                psychology: "L'éclair est une ligne brisée aux angles très aigus qui fend l'espace à la vitesse de la lumière. Il provoque un stimulus visuel fort : urgence, puissance électrique, vivacité d'esprit et performance immédiate.",
+                marketing: "C'est le symbole roi des mobilités électriques, des boissons énergisantes, des offres promotionnelles limitées (« Ventes Flash ») et des services ultra-rapides (recharge, livraison express, fibre optique).",
+                sectors: ['Mobilité électrique & Énergie', 'Boissons énergisantes', 'E-commerce (Ventes Flash)', 'Sport & Fitness', 'Télécoms / Fibre'],
+                examples: [
+                    "<strong>Opel :</strong> L'éclair (Blitz) traversant un cercle incarne la puissance mécanique et la transition électrique.",
+                    "<strong>Gatorade :</strong> L'éclair orange symbolise le regain d'énergie immédiat pour les athlètes.",
+                    "<strong>Ventes Flash / Promotions :</strong> L'icône éclair déclenche le sentiment d'urgence et d'opportunité.",
+                    "<strong>Bornes de recharge VE :</strong> Picto universel de la puissance électrique."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradBolt" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#facc15"/>
+                                <stop offset="100%" stop-color="#ea580c"/>
+                            </linearGradient>
+                        </defs>
+                        <polygon points="68,14 26,66 56,66 48,106 94,52 62,52" fill="url(#gradBolt)" stroke="#ca8a04" stroke-width="2.5" stroke-linejoin="round"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center justify-between gap-3 bg-white/5 p-3 rounded-xl">
+                        <span class="text-xs text-slate-200">Idéal pour créer un sentiment d'immédiateté :</span>
+                        <span class="inline-flex items-center gap-1 bg-yellow-400 text-slate-950 font-extrabold text-xs px-3 py-1.5 rounded-lg shadow">
+                            ⚡ Vente Flash -40%
+                        </span>
+                    </div>
+                `
+            },
+            {
+                id: 'bouclier',
+                category: 'symbolique',
+                name: 'Le Bouclier (Blason)',
+                shortDesc: 'Protection, sécurité, héritage et loyauté',
+                tagline: 'L’armure graphique des marques qui défendent et protègent leurs clients.',
+                accentColor: '#1e3a8a',
+                bgLight: 'bg-indigo-50',
+                borderHover: 'hover:border-indigo-400',
+                badgeBg: 'bg-indigo-100 text-indigo-800',
+                headerGradient: 'bg-gradient-to-r from-indigo-100 via-blue-50 to-slate-100',
+                animClass: 'animate-float-medium',
+                keywords: ['Protection', 'Sécurité', 'Héritage', 'Robustesse', 'Loyauté', 'Autorité'],
+                psychology: "Inspiré de l'héraldique et de l'équipement des chevaliers, le bouclier est une forme symétrique à sommet plat et pointe inférieure qui inspire invulnérabilité, honneur, tradition et défense active contre les menaces.",
+                marketing: "C'est le choix stratégique numéro un de la cybersécurité, des assurances, de la sécurité automobile, des clubs sportifs (blasons) et des maisons patrimoniales qui revendiquent un savoir-faire historique.",
+                sectors: ['Cybersécurité & Antivirus', 'Assurance & Mutuelle', 'Automobile (sécurité)', 'Clubs sportifs', 'Enseignement & Universités'],
+                examples: [
+                    "<strong>Porsche / Lamborghini / Ferrari :</strong> Le blason incarne l'héritage prestigieux, la noblesse mécanique et la puissance.",
+                    "<strong>Avast / Norton / Kaspersky :</strong> Le bouclier rassure l'utilisateur face aux cyberattaques.",
+                    "<strong>Clubs de football (PSG, FC Barcelone) :</strong> Le blason fédère l'appartenance, la fierté et la loyauté.",
+                    "<strong>Volvo (cercle + flèche/bouclier) :</strong> Synonymes historiques de sécurité routière."
+                ],
+                svgCard: `
+                    <svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow-md">
+                        <defs>
+                            <linearGradient id="gradShield" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1e3a8a"/>
+                                <stop offset="100%" stop-color="#3b82f6"/>
+                            </linearGradient>
+                        </defs>
+                        <path d="M60,16 L96,30 V58 C96,82 80,98 60,106 C40,98 24,82 24,58 V30 Z" fill="url(#gradShield)"/>
+                        <path d="M46,60 L56,70 L76,48" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                `,
+                renderDemo: () => `
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-2xl bg-blue-500/20 border border-blue-400/40 flex items-center justify-center text-blue-300 text-xl shrink-0">
+                            🛡️
+                        </div>
+                        <div class="text-xs text-slate-200 leading-relaxed">
+                            <p class="font-semibold text-white mb-1">Effet « Rempart de confiance » :</p>
+                            Le bouclier transforme la marque en <span class="text-blue-300 font-medium">gardien protecteur</span> des données, de la famille ou d'un patrimoine historique.
+                        </div>
+                    </div>
+                `
             }
         ];
 
-        // Questions du Mini-Quiz pédagogique
+        // Questions du Mini-Quiz pédagogique (10 briefs couvrant les 20 formes)
         const quizQuestions = [
             {
                 scenario: "Une nouvelle banque en ligne souhaite rassurer ses futurs clients sur la sécurité de leur épargne et son sérieux institutionnel.",
@@ -702,6 +1349,16 @@
                 explanation: "Bravo ! Le carré et le rectangle inspirent la solidité, la rigueur et la sécurité financière."
             },
             {
+                scenario: "Une entreprise de cybersécurité lance un antivirus grand public et veut prouver qu'elle protège efficacement les données familiales contre les piratages.",
+                question: "Quelle forme symbolique est la plus parlante ?",
+                options: [
+                    { id: 'bouclier', label: "Le Bouclier", isCorrect: true },
+                    { id: 'nuage', label: "Le Nuage", isCorrect: false },
+                    { id: 'demi-cercle', label: "Le Demi-cercle", isCorrect: false }
+                ],
+                explanation: "Exact ! Le bouclier évoque instantanément la défense active, la protection et la robustesse."
+            },
+            {
                 scenario: "Une marque d'équipement de trail et de course en montagne veut lancer un logo exprimant la vitesse, l'ascension et le dépassement de soi.",
                 question: "Quelle forme est la plus stratégique ?",
                 options: [
@@ -709,17 +1366,27 @@
                     { id: 'lignes', label: "Des Lignes horizontales", isCorrect: false },
                     { id: 'organique', label: "Une Forme organique molle", isCorrect: false }
                 ],
-                explanation: "Exact ! Le triangle pointé vers le haut évoque à la fois une flèche directionnelle dynamique et le sommet d'une montagne."
+                explanation: "Parfait ! Le triangle pointé vers le haut évoque à la fois une flèche directionnelle dynamique et le sommet d'une montagne."
             },
             {
-                scenario: "Une marque de cosmétiques 100 % naturels à base de plantes veut se démarquer des laboratoires chimiques traditionnels.",
-                question: "Quelles formes privilégier sur ses packagings ?",
+                scenario: "Une marque de thés biologiques et d'infusions équitables souhaite afficher immédiatement son engagement écologique sur ses boîtes en rayon.",
+                question: "Quel élément graphique doit être au cœur de son identité ?",
                 options: [
-                    { id: 'hexagone', label: "L'Hexagone industriel", isCorrect: false },
-                    { id: 'organique', label: "Les Formes organiques et courbes libres", isCorrect: true },
-                    { id: 'carre', label: "Des Rectangles aux angles vifs", isCorrect: false }
+                    { id: 'losange', label: "Le Losange métallique", isCorrect: false },
+                    { id: 'feuille', label: "La Feuille", isCorrect: true },
+                    { id: 'eclair', label: "L'Éclair", isCorrect: false }
                 ],
-                explanation: "Parfait ! Les formes organiques rappellent la nature, la feuille et l'authenticité artisanale."
+                explanation: "Bien joué ! La feuille est le repère visuel universel du naturel, du bio et du respect de l'environnement."
+            },
+            {
+                scenario: "Un opérateur lance une offre de fibre optique ultra-rapide et organise une promotion limitée sur 24 heures.",
+                question: "Quelle forme traduit le mieux la puissance et l'instantanéité ?",
+                options: [
+                    { id: 'vague', label: "La Vague douce", isCorrect: false },
+                    { id: 'eclair', label: "L'Éclair", isCorrect: true },
+                    { id: 'pentagone', label: "Le Pentagone", isCorrect: false }
+                ],
+                explanation: "Exactement ! L'éclair communique une énergie immédiate, la vitesse de connexion et l'urgence d'une vente flash."
             },
             {
                 scenario: "Un hôtel spa de luxe en bord de mer crée une affiche publicitaire pour inviter les citadins stressés à se reposer face à l'océan.",
@@ -732,14 +1399,44 @@
                 explanation: "Bien joué ! Les lignes horizontales évoquent la ligne d'horizon, le calme et le repos."
             },
             {
-                scenario: "Une entreprise spécialisée dans l'intelligence artificielle et le travail collaboratif en réseau souhaite illustrer la synergie de ses outils.",
-                question: "Quelle forme symbolise le mieux cette intelligence collective ?",
+                scenario: "Un laboratoire dermo-cosmétique lance un sérum hydratant concentré à base d'eau thermale pure.",
+                question: "Quelle forme naturelle incarne le mieux l'hydratation et la pureté ?",
                 options: [
-                    { id: 'cercle', label: "Un Ovale simple", isCorrect: false },
-                    { id: 'hexagone', label: "L'Hexagone (en alvéoles)", isCorrect: true },
-                    { id: 'organique', label: "Une tache d'encre", isCorrect: false }
+                    { id: 'hexagone', label: "L'Hexagone", isCorrect: false },
+                    { id: 'goutte', label: "La Goutte", isCorrect: true },
+                    { id: 'pentagone', label: "Le Pentagone", isCorrect: false }
                 ],
-                explanation: "Excellent ! L'hexagone (comme les alvéoles d'une ruche) incarne la structure modulaire, la technologie et l'esprit d'équipe."
+                explanation: "Parfait ! La goutte évoque l'eau pure, le soin précieux concentré et l'hydratation."
+            },
+            {
+                scenario: "Une maison de haute joaillerie souhaite encadrer son monogramme avec une forme géométrique évoquant le diamant taillé et la rareté.",
+                question: "Quelle forme choisir ?",
+                options: [
+                    { id: 'losange', label: "Le Losange", isCorrect: true },
+                    { id: 'nuage', label: "Le Nuage", isCorrect: false },
+                    { id: 'croix', label: "La Croix", isCorrect: false }
+                ],
+                explanation: "Bravo ! Le losange rappelle les facettes du diamant et positionne immédiatement la marque dans le luxe et le raffinement."
+            },
+            {
+                scenario: "Un site e-commerce veut optimiser ses fiches produits pour guider l'œil du visiteur vers le bouton d'ajout au panier et symboliser la livraison rapide.",
+                question: "Quelle forme directionnelle est la plus efficace ?",
+                options: [
+                    { id: 'cercle', label: "Un Ovale fermé", isCorrect: false },
+                    { id: 'fleche', label: "La Flèche", isCorrect: true },
+                    { id: 'demi-cercle', label: "Un Demi-cercle", isCorrect: false }
+                ],
+                explanation: "Exact ! La flèche oriente physiquement le regard vers l'action (Call-to-Action) et symbolise la rapidité."
+            },
+            {
+                scenario: "Une association caritative lance une campagne nationale d'appel aux dons pour soutenir les enfants hospitalisés.",
+                question: "Quelle forme crée l'adhésion émotionnelle et l'empathie les plus immédiates ?",
+                options: [
+                    { id: 'coeur', label: "Le Cœur", isCorrect: true },
+                    { id: 'hexagone', label: "L'Hexagone", isCorrect: false },
+                    { id: 'losange', label: "Le Losange", isCorrect: false }
+                ],
+                explanation: "Excellent ! Le cœur parle directement à l'émotion, à la générosité et à la solidarité humaine."
             }
         ];
 
@@ -747,6 +1444,8 @@
         let exploredShapes = new Set();
         let currentShapeIndex = 0;
         let trianglePointUp = true;
+        let activeCategory = 'all';
+        let searchQuery = '';
 
         // État du Quiz
         let currentQuizIndex = 0;
@@ -756,11 +1455,13 @@
         // Charger la progression sauvegardée si disponible
         function loadProgress() {
             try {
-                const saved = localStorage.getItem('psychologie_formes_explored');
+                const saved = localStorage.getItem('psychologie_formes_explored_v2');
                 if (saved) {
                     const parsed = JSON.parse(saved);
                     if (Array.isArray(parsed)) {
-                        exploredShapes = new Set(parsed);
+                        // Ne conserver que les IDs valides
+                        const validIds = new Set(shapesData.map(s => s.id));
+                        exploredShapes = new Set(parsed.filter(id => validIds.has(id)));
                     }
                 }
             } catch (e) {
@@ -770,7 +1471,7 @@
 
         function saveProgress() {
             try {
-                localStorage.setItem('psychologie_formes_explored', JSON.stringify([...exploredShapes]));
+                localStorage.setItem('psychologie_formes_explored_v2', JSON.stringify([...exploredShapes]));
             } catch (e) {
                 // Ignorer si mode privé restrictif
             }
@@ -786,19 +1487,89 @@
             document.getElementById('progress-bar').style.width = `${percent}%`;
         }
 
-        // Générer la grille principale des 7 cartes de formes
+        // Gestion des filtres et de la recherche
+        function setCategoryFilter(cat) {
+            activeCategory = cat;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.cat === cat) {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-sm transition-all cursor-pointer';
+                } else {
+                    btn.className = 'filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all cursor-pointer';
+                }
+            });
+            renderShapesGrid();
+        }
+
+        function handleSearch(val) {
+            searchQuery = val.trim().toLowerCase();
+            const clearBtn = document.getElementById('clear-search-btn');
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            renderShapesGrid();
+        }
+
+        function clearSearch() {
+            const input = document.getElementById('search-input');
+            input.value = '';
+            handleSearch('');
+            input.focus();
+        }
+
+        function resetFilters() {
+            activeCategory = 'all';
+            setCategoryFilter('all');
+            clearSearch();
+        }
+
+        function getFilteredShapes() {
+            return shapesData
+                .map((shape, originalIndex) => ({ ...shape, originalIndex }))
+                .filter(shape => {
+                    const matchesCategory = activeCategory === 'all' || shape.category === activeCategory;
+                    if (!matchesCategory) return false;
+                    if (!searchQuery) return true;
+
+                    const haystack = [
+                        shape.name,
+                        shape.shortDesc,
+                        shape.tagline,
+                        ...shape.keywords,
+                        ...shape.sectors
+                    ].join(' ').toLowerCase();
+
+                    return haystack.includes(searchQuery);
+                });
+        }
+
+        // Générer la grille principale des cartes de formes
         function renderShapesGrid() {
             const grid = document.getElementById('shapes-grid');
-            grid.innerHTML = shapesData.map((shape, index) => {
+            const emptyState = document.getElementById('empty-state');
+            const filtered = getFilteredShapes();
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map((shape) => {
+                const index = shape.originalIndex;
+                const numLabel = String(index + 1).padStart(2, '0');
                 const isExplored = exploredShapes.has(shape.id);
                 return `
                     <button 
                         onclick="openDetailModal(${index})"
-                        class="shape-card group relative text-left bg-white rounded-3xl p-6 border-2 ${isExplored ? 'border-emerald-200/90' : 'border-slate-200/80'} ${shape.borderHover} shadow-sm hover:shadow-xl flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-4 focus:ring-indigo-500/20"
+                        class="shape-card group relative text-left bg-white rounded-3xl p-5 sm:p-6 border-2 ${isExplored ? 'border-emerald-200/90' : 'border-slate-200/80'} ${shape.borderHover} shadow-sm hover:shadow-xl flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-4 focus:ring-indigo-500/20"
                     >
                         <!-- Badge d'état (Explorée ou À découvrir) -->
-                        <div class="w-full flex items-center justify-between mb-4">
-                            <span class="text-xs font-bold text-slate-400">0${index + 1}</span>
+                        <div class="w-full flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold text-slate-400">${numLabel}</span>
                             ${isExplored 
                                 ? `<span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
                                     <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -828,7 +1599,7 @@
                         </div>
 
                         <!-- Aperçu de 2 mots-clés -->
-                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
                             <div class="flex flex-wrap gap-1.5">
                                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${shape.badgeBg}">${shape.keywords[0]}</span>
                                 <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${shape.badgeBg}">${shape.keywords[1]}</span>
@@ -860,6 +1631,7 @@
             headerBg.className = `px-6 py-4 sm:px-8 sm:py-5 flex items-center justify-between border-b border-slate-200/70 transition-colors duration-300 ${shape.headerGradient}`;
 
             document.getElementById('modal-index-badge').textContent = `Forme ${index + 1} / ${shapesData.length}`;
+            document.getElementById('modal-category-badge').textContent = categoryLabels[shape.category] || '';
             document.getElementById('modal-title').textContent = shape.name;
             document.getElementById('modal-tagline').textContent = shape.tagline;
 
@@ -895,12 +1667,13 @@
             trianglePointUp = true;
             document.getElementById('modal-demo-container').innerHTML = shape.renderDemo();
 
-            // Points de navigation en bas
+            // Points de navigation en bas (compacts pour 20 formes)
             document.getElementById('modal-dots').innerHTML = shapesData.map((s, idx) => `
                 <button 
                     onclick="openDetailModal(${idx})" 
+                    title="${s.name}"
                     aria-label="Aller à ${s.name}"
-                    class="h-2.5 rounded-full transition-all cursor-pointer ${idx === index ? 'w-7 bg-indigo-600' : 'w-2.5 bg-slate-300 hover:bg-slate-400'}">
+                    class="h-2 rounded-full transition-all cursor-pointer ${idx === index ? 'w-5 bg-indigo-600' : 'w-2 bg-slate-300 hover:bg-slate-400'}">
                 </button>
             `).join('');
 
